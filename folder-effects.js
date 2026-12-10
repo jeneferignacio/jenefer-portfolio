@@ -13,21 +13,23 @@ let currentY = 0;
 let lastDustX = 0;
 let lastDustY = 0;
 
-const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+const finePointer = window.matchMedia(
+    "(hover: hover) and (pointer: fine)"
+);
+
+// The viewer is assigned later in this file.
+let viewer = null;
 
 function initializeFairyCursor() {
-
     if (!cursorGlow || !cursorOrb || !finePointer.matches) {
         return;
     }
 
-    // Move cursor elements to the end of the body
-    // so they can appear above the PDF/image viewer
+    // Keep the cursor elements near the end of the document.
     document.body.appendChild(cursorGlow);
     document.body.appendChild(cursorOrb);
 
     document.addEventListener("pointermove", (e) => {
-
         if (e.pointerType === "touch") return;
 
         mouseX = e.clientX;
@@ -40,6 +42,7 @@ function initializeFairyCursor() {
             Math.abs(mouseY - lastDustY) > 8
         ) {
             createDust(mouseX, mouseY);
+
             lastDustX = mouseX;
             lastDustY = mouseY;
         }
@@ -47,19 +50,32 @@ function initializeFairyCursor() {
 
     document.addEventListener("pointerleave", (e) => {
         if (e.pointerType === "touch") return;
+
         document.body.classList.remove("cursor-ready");
     });
 
     window.addEventListener("blur", () => {
         document.body.classList.remove("cursor-ready");
     });
-
 }
 
 initializeFairyCursor();
 
-function createDust(x, y) {
+/* =========================
+   CURSOR DUST
+========================= */
 
+function getCursorHost() {
+    // Fullscreen elements are placed in the browser's top layer.
+    // New dust particles must be created inside that element.
+    if (viewer && document.fullscreenElement === viewer) {
+        return viewer;
+    }
+
+    return document.body;
+}
+
+function createDust(x, y) {
     if (!finePointer.matches) return;
 
     const dust = document.createElement("div");
@@ -73,15 +89,18 @@ function createDust(x, y) {
     dust.style.width = size + "px";
     dust.style.height = size + "px";
 
-    document.body.appendChild(dust);
+    getCursorHost().appendChild(dust);
 
     setTimeout(() => {
         dust.remove();
     }, 1500);
 }
 
-function animateGlow() {
+/* =========================
+   CURSOR ANIMATION
+========================= */
 
+function animateGlow() {
     currentX += (mouseX - currentX) * 0.12;
     currentY += (mouseY - currentY) * 0.12;
 
@@ -109,7 +128,6 @@ if (cursorGlow || cursorOrb) {
 const scrollTopBtn = document.querySelector(".scroll-top-btn");
 
 if (scrollTopBtn) {
-
     window.addEventListener("scroll", () => {
         if (window.scrollY > 320) {
             scrollTopBtn.classList.add("visible");
@@ -127,13 +145,14 @@ if (scrollTopBtn) {
 }
 
 /* =========================
-   CUSTOM VIEWER
+   CUSTOM VIEWER CREATION
 ========================= */
 
-const viewer = document.createElement("div");
+viewer = document.createElement("div");
 viewer.className = "viewer-overlay";
 viewer.setAttribute("role", "dialog");
 viewer.setAttribute("aria-modal", "true");
+viewer.setAttribute("aria-label", "File viewer");
 
 viewer.innerHTML = `
     <div class="viewer-toolbar">
@@ -146,25 +165,29 @@ viewer.innerHTML = `
 
             <button class="viewer-btn"
                     data-action="prev"
-                    title="Previous">
+                    title="Previous"
+                    aria-label="Previous">
                 ‹
             </button>
 
             <button class="viewer-btn"
                     data-action="next"
-                    title="Next">
+                    title="Next"
+                    aria-label="Next">
                 ›
             </button>
 
             <button class="viewer-btn"
                     data-action="zoom-out"
-                    title="Zoom out">
+                    title="Zoom out"
+                    aria-label="Zoom out">
                 −
             </button>
 
             <button class="viewer-btn"
                     data-action="zoom-in"
-                    title="Zoom in">
+                    title="Zoom in"
+                    aria-label="Zoom in">
                 +
             </button>
 
@@ -182,19 +205,22 @@ viewer.innerHTML = `
 
             <button class="viewer-btn"
                     data-action="download"
-                    title="Download">
+                    title="Download"
+                    aria-label="Download">
                 ↓
             </button>
 
             <button class="viewer-btn"
                     data-action="fullscreen"
-                    title="Fullscreen">
+                    title="Fullscreen"
+                    aria-label="Toggle fullscreen">
                 ⛶
             </button>
 
             <button class="viewer-btn"
                     data-action="close"
-                    title="Close">
+                    title="Close"
+                    aria-label="Close viewer">
                 ✕
             </button>
 
@@ -210,9 +236,53 @@ viewer.innerHTML = `
 
 document.body.appendChild(viewer);
 
-// Keep fairy cursor above the viewer overlay
-if (cursorGlow) document.body.appendChild(cursorGlow);
-if (cursorOrb) document.body.appendChild(cursorOrb);
+/* =========================
+   FULLSCREEN CURSOR FIX
+========================= */
+
+// Move every cursor element into the fullscreen viewer.
+// This is necessary because a fullscreen element is displayed
+// in the browser's top layer, above ordinary body elements.
+
+function syncCursorWithFullscreen() {
+    if (!viewer) return;
+
+    const isViewerFullscreen =
+        document.fullscreenElement === viewer;
+
+    const cursorHost = isViewerFullscreen
+        ? viewer
+        : document.body;
+
+    if (cursorGlow && cursorGlow.parentElement !== cursorHost) {
+        cursorHost.appendChild(cursorGlow);
+    }
+
+    if (cursorOrb && cursorOrb.parentElement !== cursorHost) {
+        cursorHost.appendChild(cursorOrb);
+    }
+
+    // Move existing dust particles as well.
+    document.querySelectorAll(".cursor-dust").forEach((dust) => {
+        if (dust.parentElement !== cursorHost) {
+            cursorHost.appendChild(dust);
+        }
+    });
+}
+
+// This event fires whenever fullscreen is entered or exited.
+document.addEventListener("fullscreenchange", () => {
+    syncCursorWithFullscreen();
+});
+
+// Also handle browsers that support fullscreen errors.
+document.addEventListener("fullscreenerror", () => {
+    syncCursorWithFullscreen();
+});
+
+/* =========================
+   VIEWER ELEMENTS
+========================= */
 
 const viewerTitle = viewer.querySelector("#viewerTitle");
 const viewerControls = viewer.querySelector("#viewerControls");
@@ -242,22 +312,20 @@ let pdfLibraryPromise = null;
 ========================= */
 
 function loadPDFLibrary() {
-
     if (window.pdfjsLib) {
         return Promise.resolve(window.pdfjsLib);
     }
 
     if (!pdfLibraryPromise) {
-
         pdfLibraryPromise = new Promise((resolve, reject) => {
-
             const script = document.createElement("script");
             script.src = PDFJS_URL;
 
             script.onload = () => {
-
                 if (!window.pdfjsLib) {
-                    reject(new Error("PDF.js failed to initialize."));
+                    reject(
+                        new Error("PDF.js failed to initialize.")
+                    );
                     return;
                 }
 
@@ -268,7 +336,9 @@ function loadPDFLibrary() {
             };
 
             script.onerror = () => {
-                reject(new Error("Unable to load the PDF viewer library."));
+                reject(
+                    new Error("Unable to load the PDF viewer library.")
+                );
             };
 
             document.head.appendChild(script);
@@ -283,7 +353,6 @@ function loadPDFLibrary() {
 ========================= */
 
 function openImage(src, title, images = []) {
-
     viewerType = "image";
     viewerSource = src;
     viewerFiles = images;
@@ -297,14 +366,17 @@ function openImage(src, title, images = []) {
 
     viewerTitle.textContent = title || "Image Viewer";
 
-    viewerControls.querySelector('[data-action="prev"]').style.display =
-        images.length > 1 ? "" : "none";
+    viewerControls.querySelector(
+        '[data-action="prev"]'
+    ).style.display = images.length > 1 ? "" : "none";
 
-    viewerControls.querySelector('[data-action="next"]').style.display =
-        images.length > 1 ? "" : "none";
+    viewerControls.querySelector(
+        '[data-action="next"]'
+    ).style.display = images.length > 1 ? "" : "none";
 
-    viewerControls.querySelector('[data-action="fit"]').style.display =
-        "none";
+    viewerControls.querySelector(
+        '[data-action="fit"]'
+    ).style.display = "none";
 
     viewerContent.innerHTML = `
         <div class="viewer-image-stage">
@@ -340,7 +412,6 @@ function openImage(src, title, images = []) {
 ========================= */
 
 async function openPDF(src, title) {
-
     viewerType = "pdf";
     viewerSource = src;
     viewerFiles = [];
@@ -351,9 +422,17 @@ async function openPDF(src, title) {
 
     viewerTitle.textContent = title || "PDF Viewer";
 
-    viewerControls.querySelector('[data-action="prev"]').style.display = "";
-    viewerControls.querySelector('[data-action="next"]').style.display = "";
-    viewerControls.querySelector('[data-action="fit"]').style.display = "";
+    viewerControls.querySelector(
+        '[data-action="prev"]'
+    ).style.display = "";
+
+    viewerControls.querySelector(
+        '[data-action="next"]'
+    ).style.display = "";
+
+    viewerControls.querySelector(
+        '[data-action="fit"]'
+    ).style.display = "";
 
     viewerContent.innerHTML = `
         <div class="viewer-loading">
@@ -364,7 +443,6 @@ async function openPDF(src, title) {
     showViewer();
 
     try {
-
         const pdfjs = await loadPDFLibrary();
 
         const loadingTask = pdfjs.getDocument(src);
@@ -373,7 +451,6 @@ async function openPDF(src, title) {
         renderPDFPage();
 
     } catch (error) {
-
         viewerContent.innerHTML = `
             <div class="viewer-error">
                 <h3>Unable to open this PDF</h3>
@@ -389,14 +466,13 @@ async function openPDF(src, title) {
 ========================= */
 
 async function renderPDFPage() {
-
     if (!pdfDocument) return;
 
     if (pdfRenderTask) {
         try {
             pdfRenderTask.cancel();
         } catch (error) {
-            // Ignore cancelled rendering tasks
+            // Ignore cancelled rendering tasks.
         }
     }
 
@@ -434,7 +510,6 @@ async function renderPDFPage() {
     try {
         await pdfRenderTask.promise;
     } catch (error) {
-
         if (error.name !== "RenderingCancelledException") {
             console.error(error);
         }
@@ -448,31 +523,46 @@ async function renderPDFPage() {
 ========================= */
 
 function updatePDFControls() {
-
     if (!pdfDocument) return;
 
-    viewerControls.querySelector('[data-action="prev"]').disabled =
-        pdfPageNumber <= 1;
+    viewerControls.querySelector(
+        '[data-action="prev"]'
+    ).disabled = pdfPageNumber <= 1;
 
-    viewerControls.querySelector('[data-action="next"]').disabled =
-        pdfPageNumber >= pdfDocument.numPages;
+    viewerControls.querySelector(
+        '[data-action="next"]'
+    ).disabled = pdfPageNumber >= pdfDocument.numPages;
 }
 
 /* =========================
-   SHOW / CLOSE VIEWER
+   SHOW VIEWER
 ========================= */
 
 function showViewer() {
-
     lastFocusedElement = document.activeElement;
 
     viewer.classList.add("active");
     document.body.classList.add("viewer-open");
 
-    viewer.querySelector('[data-action="close"]').focus();
+    // Ensure cursor elements are in the correct layer.
+    syncCursorWithFullscreen();
+
+    viewer.querySelector(
+        '[data-action="close"]'
+    ).focus();
 }
 
+/* =========================
+   CLOSE VIEWER
+========================= */
+
 function closeViewer() {
+    // Leave fullscreen before hiding the viewer.
+    if (document.fullscreenElement === viewer) {
+        document.exitFullscreen().catch((error) => {
+            console.warn("Could not exit fullscreen:", error);
+        });
+    }
 
     viewer.classList.remove("active");
     document.body.classList.remove("viewer-open");
@@ -481,7 +571,7 @@ function closeViewer() {
         try {
             pdfRenderTask.cancel();
         } catch (error) {
-            // Ignore
+            // Ignore cancelled rendering tasks.
         }
     }
 
@@ -498,7 +588,6 @@ function closeViewer() {
 ========================= */
 
 function updateImageZoom() {
-
     const img = viewerContent.querySelector(".viewer-image");
 
     if (img) {
@@ -512,9 +601,7 @@ function updateImageZoom() {
 ========================= */
 
 function changeZoom(amount) {
-
     if (viewerType === "image") {
-
         viewerZoom = Math.max(
             0.25,
             Math.min(5, viewerZoom + amount)
@@ -524,7 +611,6 @@ function changeZoom(amount) {
     }
 
     if (viewerType === "pdf") {
-
         pdfRenderScale = Math.max(
             0.5,
             Math.min(3, pdfRenderScale + amount)
@@ -535,7 +621,6 @@ function changeZoom(amount) {
 }
 
 function resetZoom() {
-
     if (viewerType === "image") {
         viewerZoom = 1;
         updateImageZoom();
@@ -552,7 +637,6 @@ function resetZoom() {
 ========================= */
 
 function navigateImage(direction) {
-
     if (viewerType !== "image" || viewerFiles.length < 2) {
         return;
     }
@@ -575,7 +659,6 @@ function navigateImage(direction) {
 ========================= */
 
 function navigatePDF(direction) {
-
     if (!pdfDocument) return;
 
     pdfPageNumber = Math.max(
@@ -594,7 +677,6 @@ function navigatePDF(direction) {
 ========================= */
 
 async function fitPDFWidth() {
-
     if (!pdfDocument) return;
 
     const page = await pdfDocument.getPage(pdfPageNumber);
@@ -621,7 +703,6 @@ async function fitPDFWidth() {
 ========================= */
 
 function downloadFile() {
-
     if (!viewerSource) return;
 
     const link = document.createElement("a");
@@ -637,11 +718,26 @@ function downloadFile() {
 ========================= */
 
 function toggleFullscreen() {
-
     if (!document.fullscreenElement) {
-        viewer.requestFullscreen?.();
-    } else {
-        document.exitFullscreen?.();
+        if (viewer.requestFullscreen) {
+            viewer.requestFullscreen().catch((error) => {
+                console.error(
+                    "Unable to enter fullscreen:",
+                    error
+                );
+            });
+        }
+
+        return;
+    }
+
+    if (document.fullscreenElement === viewer) {
+        document.exitFullscreen().catch((error) => {
+            console.error(
+                "Unable to exit fullscreen:",
+                error
+            );
+        });
     }
 }
 
@@ -650,7 +746,6 @@ function toggleFullscreen() {
 ========================= */
 
 viewerControls.addEventListener("click", (e) => {
-
     const button = e.target.closest("[data-action]");
 
     if (!button) return;
@@ -658,7 +753,6 @@ viewerControls.addEventListener("click", (e) => {
     const action = button.dataset.action;
 
     switch (action) {
-
         case "close":
             closeViewer();
             break;
@@ -704,7 +798,6 @@ viewerControls.addEventListener("click", (e) => {
 ========================= */
 
 document.addEventListener("keydown", (e) => {
-
     if (!viewer.classList.contains("active")) return;
 
     if (e.key === "Escape") {
@@ -735,7 +828,6 @@ document.addEventListener("keydown", (e) => {
 ========================= */
 
 viewer.addEventListener("click", (e) => {
-
     if (e.target === viewer) {
         closeViewer();
     }
@@ -746,24 +838,24 @@ viewer.addEventListener("click", (e) => {
 ========================= */
 
 document.querySelectorAll("[data-viewer]").forEach(link => {
-
     link.addEventListener("click", (e) => {
-
         e.preventDefault();
 
         const type = link.dataset.viewer;
         const src = link.dataset.src;
-        const title = link.dataset.title || link.textContent.trim();
+        const title =
+            link.dataset.title || link.textContent.trim();
 
         /* IMAGE VIEWER WITH GALLERY NAVIGATION */
 
         if (type === "image") {
-
             const imageLinks = Array.from(
                 document.querySelectorAll('[data-viewer="image"]')
             ).map(item => ({
                 src: item.dataset.src,
-                title: item.dataset.title || item.textContent.trim()
+                title:
+                    item.dataset.title ||
+                    item.textContent.trim()
             }));
 
             openImage(
@@ -778,7 +870,6 @@ document.querySelectorAll("[data-viewer]").forEach(link => {
         if (type === "pdf") {
             openPDF(src, title);
         }
-
     });
 });
 
@@ -794,17 +885,13 @@ const certificateImages = Array.from(
 }));
 
 document.querySelectorAll("[data-certificate]").forEach(img => {
-
     img.addEventListener("click", () => {
-
         openImage(
             img.src,
             img.dataset.title || img.alt,
             certificateImages
         );
-
     });
-
 });
 
 /* =========================
@@ -812,16 +899,94 @@ document.querySelectorAll("[data-certificate]").forEach(img => {
 ========================= */
 
 document.querySelectorAll("[data-certificate-open]").forEach(button => {
-
     button.addEventListener("click", (e) => {
-
         e.preventDefault();
 
         const filename = button.dataset.certificateOpen;
         const title = button.dataset.title || "Certificate";
 
         openPDF(filename, title);
-
     });
-
 });
+
+
+/* =========================================
+   AMBIENT FAIRY BACKGROUND
+========================================= */
+
+function createAmbientBackground() {
+    // Avoid creating duplicate background layers.
+    if (document.querySelector(".ambient-layer")) return;
+
+    const ambientLayer = document.createElement("div");
+
+    ambientLayer.className = "ambient-layer";
+    ambientLayer.setAttribute("aria-hidden", "true");
+
+    // Soft background glows.
+    const pinkGlow = document.createElement("div");
+    pinkGlow.className = "ambient-glow pink";
+
+    const lavenderGlow = document.createElement("div");
+    lavenderGlow.className = "ambient-glow lavender";
+
+    const roseGlow = document.createElement("div");
+    roseGlow.className = "ambient-glow rose";
+
+    ambientLayer.append(
+        pinkGlow,
+        lavenderGlow,
+        roseGlow
+    );
+
+    // Floating fairy dust.
+    const particleCount = 26;
+
+    for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement("span");
+
+        particle.className = "ambient-particle";
+
+        // Vary particle sizes.
+        if (i % 5 === 0) {
+            particle.classList.add("large");
+        } else if (i % 3 === 0) {
+            particle.classList.add("small");
+        }
+
+        // A few lavender particles for variation.
+        if (i % 4 === 0) {
+            particle.classList.add("lavender");
+        }
+
+        const left = Math.random() * 100;
+        const duration = 18 + Math.random() * 22;
+        const delay = Math.random() * -35;
+
+        particle.style.left = `${left}%`;
+        particle.style.animationDuration = `${duration}s`;
+        particle.style.animationDelay = `${delay}s`;
+
+        ambientLayer.appendChild(particle);
+    }
+
+    // Occasional soft glowing lights.
+    for (let i = 0; i < 5; i++) {
+        const light = document.createElement("span");
+
+        light.className = "ambient-light";
+
+        light.style.left = `${10 + Math.random() * 80}%`;
+        light.style.top = `${10 + Math.random() * 80}%`;
+
+        light.style.animationDelay = `${Math.random() * -8}s`;
+        light.style.animationDuration = `${7 + Math.random() * 5}s`;
+
+        ambientLayer.appendChild(light);
+    }
+
+    // Insert as the first body child, behind page content.
+    document.body.prepend(ambientLayer);
+}
+
+createAmbientBackground();

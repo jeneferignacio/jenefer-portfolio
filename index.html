@@ -868,6 +868,331 @@
                 height: 180px;
             }
         }
+        /* =========================
+           VISUAL POLISH — LAYOUT & HIERARCHY
+           GIF thumbnails intentionally remain unchanged.
+        ========================= */
+
+        /* A calmer banner that frames the title instead of competing with it. */
+        .gif-banner {
+            height: clamp(132px, 15vw, 170px);
+            position: relative;
+            isolation: isolate;
+            background-position: center 64%;
+            overflow: hidden;
+        }
+
+
+        header {
+            padding: 30px 20px 30px;
+        }
+
+        .header-logo img {
+            max-width: 410px;
+            margin-right: 0;
+        }
+
+        .subtitle {
+            font-size: 0.98rem;
+            line-height: 1.7;
+        }
+
+        nav {
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        nav a {
+            padding: 10px 23px;
+            font-size: 0.9rem;
+        }
+
+        section {
+            max-width: 960px;
+            padding: 58px 24px;
+        }
+
+        #about {
+            border-top-color: rgba(255, 179, 209, 0.10);
+            border-bottom-color: rgba(255, 179, 209, 0.10);
+        }
+
+        section h2 {
+            font-size: 1.65rem;
+            letter-spacing: 0.6px;
+        }
+
+        .about-flex-wrapper {
+            gap: 38px;
+            align-items: center;
+        }
+
+        .profile-pic {
+            width: 270px;
+            height: 285px;
+            margin-right: 0;
+        }
+
+        .profile-pic img {
+            width: 106%;
+            height: 106%;
+        }
+
+        .about-text-content {
+            flex: 1;
+            min-width: 0;
+            max-width: 590px;
+        }
+
+        .bubble-greeting {
+            font-size: 1.65rem;
+            line-height: 1.35;
+            margin-bottom: 16px;
+        }
+
+        .about-text {
+            max-width: 570px;
+            font-size: 1.03rem;
+            line-height: 1.85;
+            margin-bottom: 0;
+        }
+
+        .social-icons {
+            gap: 22px;
+            margin-top: 28px;
+        }
+
+        .social-icons img {
+            width: 36px;
+            height: 36px;
+        }
+
+        #portfolio {
+            padding-top: 62px;
+            padding-bottom: 66px;
+        }
+
+        #portfolio .subtitle {
+            margin-top: 0;
+            margin-bottom: 27px;
+            font-size: 0.94rem;
+            color: var(--text-muted);
+        }
+
+        .grid-container {
+            gap: 22px;
+            margin-top: 28px;
+        }
+
+        /* Keep the original animated GIF art untouched. */
+        .card-img {
+            filter: none;
+        }
+
+        .notion-card:hover .card-img {
+            filter: brightness(1.06);
+        }
+
+        .card-title {
+            padding: 14px 16px;
+            font-size: 1.02rem;
+        }
+
+        .page-footer {
+            border-top-color: rgba(255, 179, 209, 0.10);
+            padding-top: 32px;
+        }
+
+        @media (max-width: 768px) {
+            .gif-banner {
+                height: 132px;
+            }
+
+            header {
+                padding: 24px 16px 22px;
+            }
+
+            section {
+                padding: 42px 20px;
+            }
+
+            .about-flex-wrapper {
+                gap: 18px;
+            }
+
+            .profile-pic {
+                width: 210px;
+                height: 210px;
+            }
+
+            .about-text-content {
+                max-width: 620px;
+            }
+
+            .about-text {
+                max-width: 100%;
+            }
+
+            .social-icons {
+                margin-top: 24px;
+            }
+
+            #portfolio {
+                padding-top: 46px;
+                padding-bottom: 50px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .gif-banner {
+                height: 112px;
+            }
+
+            header {
+                padding-top: 20px;
+            }
+
+            .header-logo img {
+                max-width: 245px;
+            }
+
+            .profile-pic {
+                width: 185px;
+                height: 185px;
+            }
+
+            .bubble-greeting {
+                font-size: 1.35rem;
+            }
+
+            .about-text {
+                font-size: 0.96rem;
+                line-height: 1.8;
+            }
+        }
+
+        /* =========================
+           AMBIENT FAIRY BACKGROUND
+        ========================= */
+
+        .ambient-layer {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+            contain: strict;
+        }
+
+        /* Main page sections already have their own stacking layer above the ambient background. */
+
+        .ambient-glow {
+            position: absolute;
+            width: 440px;
+            height: 440px;
+            border-radius: 50%;
+            filter: blur(105px);
+            opacity: 0.13;
+            pointer-events: none;
+            animation: homepageAmbientDrift 20s ease-in-out infinite alternate;
+        }
+
+        .ambient-glow.pink {
+            top: 2%;
+            left: -180px;
+            background: #ff80bf;
+        }
+
+        .ambient-glow.lavender {
+            top: 38%;
+            right: -190px;
+            background: #b99aff;
+            animation-delay: -7s;
+        }
+
+        .ambient-glow.rose {
+            bottom: -210px;
+            left: 30%;
+            background: #e879ac;
+            animation-delay: -13s;
+        }
+
+        @keyframes homepageAmbientDrift {
+            from { transform: translate3d(0, 0, 0) scale(1); }
+            to { transform: translate3d(65px, -45px, 0) scale(1.14); }
+        }
+
+        .ambient-particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: #ffeaf5;
+            box-shadow: 0 0 8px 2px rgba(255, 160, 210, 0.5);
+            opacity: 0;
+            animation: homepageFairyFloat var(--duration, 12s) ease-in-out infinite;
+            animation-delay: var(--delay, 0s);
+        }
+
+        @keyframes homepageFairyFloat {
+            0% {
+                transform: translate3d(0, 35px, 0) scale(0.55);
+                opacity: 0;
+            }
+            20% { opacity: 0.7; }
+            75% { opacity: 0.45; }
+            100% {
+                transform: translate3d(var(--drift, 35px), -115px, 0) scale(1.15);
+                opacity: 0;
+            }
+        }
+
+        .ambient-light {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #fff5fb;
+            box-shadow:
+                0 0 9px 3px rgba(255, 175, 220, 0.4),
+                0 0 22px 6px rgba(211, 170, 255, 0.2);
+            animation: homepageLightPulse 5s ease-in-out infinite;
+            animation-delay: var(--delay, 0s);
+        }
+
+        @keyframes homepageLightPulse {
+            0%, 100% { opacity: 0.15; transform: scale(0.7); }
+            50% { opacity: 0.8; transform: scale(1.25); }
+        }
+
+        @media (max-width: 768px) {
+            .ambient-glow {
+                width: 290px;
+                height: 290px;
+                filter: blur(85px);
+                opacity: 0.10;
+            }
+
+            .ambient-particle {
+                width: 2px;
+                height: 2px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .ambient-glow,
+            .ambient-particle,
+            .ambient-light {
+                animation: none !important;
+            }
+        }
+
+
+        /* Safe stacking: ambient behind content, cursor effects above it. */
+        .cursor-glow { z-index: 9998; }
+        .cursor-dust { z-index: 9999; }
+        .cursor-orb { z-index: 10000; }
+
     </style>
 </head>
 
@@ -1199,6 +1524,49 @@
                 observer.observe(sec);
             });
         }
+
+
+        /* Ambient background initialization */
+        function createHomepageAmbientBackground() {
+            if (document.querySelector('.ambient-layer')) return;
+
+            const ambient = document.createElement('div');
+            ambient.className = 'ambient-layer';
+            ambient.setAttribute('aria-hidden', 'true');
+
+            ['pink', 'lavender', 'rose'].forEach((color) => {
+                const glow = document.createElement('div');
+                glow.className = `ambient-glow ${color}`;
+                ambient.appendChild(glow);
+            });
+
+            if (!prefersReducedMotion) {
+                for (let i = 0; i < 30; i++) {
+                    const particle = document.createElement('span');
+                    particle.className = 'ambient-particle';
+                    particle.style.left = `${Math.random() * 100}%`;
+                    particle.style.top = `${Math.random() * 100}%`;
+                    particle.style.setProperty('--duration', `${9 + Math.random() * 12}s`);
+                    particle.style.setProperty('--delay', `${-Math.random() * 20}s`);
+                    particle.style.setProperty('--drift', `${-40 + Math.random() * 80}px`);
+                    ambient.appendChild(particle);
+                }
+
+                for (let i = 0; i < 6; i++) {
+                    const light = document.createElement('span');
+                    light.className = 'ambient-light';
+                    light.style.left = `${Math.random() * 100}%`;
+                    light.style.top = `${Math.random() * 100}%`;
+                    light.style.setProperty('--delay', `${-Math.random() * 5}s`);
+                    ambient.appendChild(light);
+                }
+            }
+
+            document.body.prepend(ambient);
+        }
+
+        createHomepageAmbientBackground();
+
     </script>
 
 </body>

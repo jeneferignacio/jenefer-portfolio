@@ -4,9 +4,299 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Projects | Jenefer's Portfolio</title>
+
     <link rel="stylesheet" href="folder-style.css">
+
+    <style>
+        /* ===== PROJECT SHOWCASE ===== */
+
+        .project-showcase {
+            margin-top: 32px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 128, 191, 0.22);
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.025);
+            transition: border-color 0.3s ease,
+                        box-shadow 0.3s ease,
+                        transform 0.3s ease;
+        }
+
+        .project-showcase:hover {
+            border-color: rgba(255, 128, 191, 0.5);
+            box-shadow: 0 12px 35px rgba(255, 105, 180, 0.09);
+            transform: translateY(-3px);
+        }
+
+        /* Project screenshot */
+
+        .project-cover {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            background: #211923;
+        }
+
+        .project-cover img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            transition: transform 0.6s ease;
+        }
+
+        .project-showcase:hover .project-cover img {
+            transform: scale(1.025);
+        }
+
+        .project-cover::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                to top,
+                rgba(20, 14, 21, 0.25),
+                transparent 45%
+            );
+            pointer-events: none;
+        }
+
+        /* Project information */
+
+        .project-content {
+            padding: 28px 30px 30px;
+        }
+
+        .project-topline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 13px;
+        }
+
+        .project-category {
+            color: var(--pink, #ff80bf);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+        }
+
+        .project-type {
+            color: var(--text-muted, #b9a9b5);
+            font-size: 0.72rem;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+
+        .project-title {
+            margin: 0 0 12px;
+            color: var(--text, #f5eaf1);
+            font-size: clamp(1.35rem, 3vw, 1.8rem);
+            line-height: 1.3;
+        }
+
+        .project-description {
+            max-width: 850px;
+            margin: 0;
+            color: var(--text-muted, #b9a9b5);
+            font-size: 0.95rem;
+            line-height: 1.85;
+        }
+
+        /* Feature tags */
+
+        .project-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 22px;
+        }
+
+        .project-tag {
+            padding: 7px 12px;
+            border: 1px solid rgba(255, 128, 191, 0.2);
+            border-radius: 30px;
+            background: rgba(255, 128, 191, 0.06);
+            color: var(--pink-light, #ffb3d1);
+            font-size: 0.76rem;
+            letter-spacing: 0.2px;
+        }
+
+        /* Project links */
+
+        .project-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 11px;
+            margin-top: 27px;
+            padding-top: 23px;
+            border-top: 1px solid rgba(255, 128, 191, 0.16);
+        }
+
+        .project-link {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 7px;
+            min-height: 42px;
+            padding: 10px 17px;
+            border: 1px solid rgba(255, 128, 191, 0.5);
+            border-radius: 30px;
+            color: var(--pink-light, #ffb3d1);
+            background: transparent;
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+
+        .project-link:hover {
+            background: rgba(255, 128, 191, 0.1);
+            border-color: var(--pink, #ff80bf);
+            transform: translateY(-2px);
+        }
+
+        .project-link.primary {
+            color: #241823;
+            background: var(--pink, #ff80bf);
+            border-color: var(--pink, #ff80bf);
+        }
+
+        .project-link.primary:hover {
+            background: var(--pink-light, #ffb3d1);
+            border-color: var(--pink-light, #ffb3d1);
+            box-shadow: 0 5px 18px rgba(255, 128, 191, 0.2);
+        }
+
+        /* ===== REFINED PROJECT PRESENTATION ===== */
+
+        .project-showcase {
+            margin-top: 28px;
+            border-color: rgba(255, 179, 209, 0.18);
+            background: linear-gradient(
+                145deg,
+                rgba(42, 30, 42, 0.72),
+                rgba(25, 19, 28, 0.92)
+            );
+            box-shadow: 0 16px 42px rgba(0, 0, 0, 0.16);
+        }
+
+        .project-showcase:hover {
+            border-color: rgba(255, 128, 191, 0.38);
+            box-shadow: 0 16px 42px rgba(255, 105, 180, 0.07);
+            transform: translateY(-2px);
+        }
+
+        .project-cover {
+            aspect-ratio: 2.05 / 1;
+            padding: clamp(12px, 2.2vw, 24px);
+            box-sizing: border-box;
+            background:
+                radial-gradient(ellipse at center, rgba(255, 128, 191, 0.07), transparent 70%),
+                #17121b;
+            border-bottom: 1px solid rgba(255, 179, 209, 0.12);
+        }
+
+        .project-cover img {
+            object-fit: contain;
+            object-position: center;
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+        }
+
+        .project-cover::after {
+            display: none;
+        }
+
+        .project-showcase:hover .project-cover img {
+            transform: scale(1.012);
+        }
+
+        .project-content {
+            padding: clamp(24px, 4vw, 36px) clamp(22px, 4vw, 40px) 34px;
+        }
+
+        .project-topline {
+            margin-bottom: 16px;
+        }
+
+        .project-category {
+            letter-spacing: 1.5px;
+        }
+
+        .project-type {
+            padding: 6px 10px;
+            border: 1px solid rgba(255, 179, 209, 0.14);
+            border-radius: 30px;
+            background: rgba(255, 179, 209, 0.045);
+        }
+
+        .project-title {
+            margin-bottom: 14px;
+            line-height: 1.25;
+        }
+
+        .project-description {
+            max-width: 760px;
+            font-size: 0.94rem;
+            line-height: 1.9;
+        }
+
+        .project-tags {
+            gap: 8px;
+            margin-top: 24px;
+        }
+
+        .project-tag {
+            background: rgba(255, 128, 191, 0.045);
+            border-color: rgba(255, 128, 191, 0.16);
+        }
+
+        .project-links {
+            gap: 12px;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top-color: rgba(255, 179, 209, 0.12);
+        }
+
+        .project-link {
+            min-height: 40px;
+            padding: 9px 16px;
+        }
+
+        /* Responsive layout */
+
+        @media (max-width: 600px) {
+            .project-content {
+                padding: 21px 19px 23px;
+            }
+
+            .project-links {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .project-link {
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+            .project-cover {
+                aspect-ratio: 4 / 3;
+                padding: 10px;
+            }
+        }
+
+    </style>
 </head>
+
 <body>
 
 <div class="cursor-glow"></div>
@@ -14,24 +304,106 @@
 
 <main class="notion-container">
 
-    <a href="index.html#portfolio" class="back-btn">← Back to Dashboard</a>
+    <a href="index.html#portfolio" class="back-btn">
+        ← Back to Dashboard
+    </a>
 
     <h1 class="page-title">౨ৎ Projects</h1>
 
     <p class="page-description">
-        A collection of projects, experiments, and things I've created throughout my journey in Computer Science.
+        All the compiled documentation, repository link, and the live website link of our final group project.
     </p>
 
-    <div class="project-placeholder">
 
-        <h2>Projects Coming Soon</h2>
+    <!-- ===== COZY PALACE PROJECT ===== -->
 
-        <p>
-            This section will showcase my projects, including their descriptions,
-            technologies used, screenshots, demonstrations, and source code.
-        </p>
+    <article class="project-showcase">
 
-    </div>
+        <!-- PROJECT COVER IMAGE -->
+        <div class="project-cover">
+
+            <img
+                src="CozyPalace.png"
+                alt="Cozy Palace Hotel and Restaurant website homepage"
+                loading="lazy"
+            >
+
+        </div>
+
+
+        <!-- PROJECT INFORMATION -->
+        <div class="project-content">
+
+            <div class="project-topline">
+
+                <span class="project-category">
+                    Group Project
+                </span>
+
+                <span class="project-type">
+                    Web Application
+                </span>
+
+            </div>
+
+
+            <h2 class="project-title">
+                Cozy Palace Hotel &amp; Restaurant
+            </h2>
+
+
+            <p class="project-description">
+                The Cozy Palace Hotel and Restaurant Reservation and
+                Tracking System is a web-based application designed to
+                simplify the reservation process for hotel accommodations
+                and restaurant services. It aims to provide customers,
+                staff, and administrators with a convenient platform for
+                exploring available services, making reservations, and
+                keeping track of booking details.
+            </p>
+
+
+            <!-- PROJECT RESOURCES -->
+            <div class="project-links">
+
+                <a
+                    href="https://cozy-palace-six.vercel.app/"
+                    class="project-link primary"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    Visit Live Website ↗
+                </a>
+
+
+                <a
+                    href="https://github.com/neilfrfr/cozy-palace"
+                    class="project-link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    GitHub Repository ↗
+                </a>
+
+
+                <a
+                    href="CozyPalace_CompiledPapers.pdf"
+                    class="project-link"
+                    data-viewer="pdf"
+                    data-src="CozyPalace_CompiledPapers.pdf"
+                    data-title="Cozy Palace — Compiled Papers"
+                >
+                    View Compiled Papers ↗
+                </a>
+
+            </div>
+
+        </div>
+
+    </article>
+
+
+    <!-- ===== FOOTER ===== -->
 
     <footer class="page-footer">
         DCIT 26 Academic Portfolio<br>
@@ -40,8 +412,11 @@
 
 </main>
 
-<button class="scroll-top-btn" aria-label="Scroll to top">↑</button>
+<button class="scroll-top-btn" aria-label="Scroll to top">
+    ↑
+</button>
 
 <script src="folder-effects.js"></script>
+
 </body>
 </html>
